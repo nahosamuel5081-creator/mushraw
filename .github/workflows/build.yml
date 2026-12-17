@@ -11,20 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+        with: { node-version: 20 }
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+        with: { distribution: temurin, java-version: 17 }
       - name: Prepare web files
         run: |
           mkdir -p www/photos www/songs
           cp index.html config.js www/
           cp -r photos/. www/photos/ 2>/dev/null || true
           cp -r songs/. www/songs/ 2>/dev/null || true
-          cp ./*.jpg www/photos/ 2>/dev/null || true
-          cp ./*.mp3 www/songs/ 2>/dev/null || true
+          shopt -s nullglob nocaseglob
+          for f in *.jpg *.jpeg *.png *.webp; do n=$(basename "$f"); n=${n%.*}; n=$(echo "$n" | tr 'A-Z' 'a-z'); cp "$f" "www/photos/$n.jpg"; done
+          for f in *.mp3; do n=$(basename "$f"); n=${n%.*}; n=$(echo "$n" | tr 'A-Z' 'a-z'); cp "$f" "www/songs/$n.mp3"; done
           ls -la www/photos www/songs
       - name: Create Android project
         run: |
